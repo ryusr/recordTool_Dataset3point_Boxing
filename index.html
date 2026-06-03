@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record Dataset 5 Point</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d7dce2;
+      --accent: #0f766e;
+      --accent-2: #2563eb;
+      --danger: #b42318;
+      --warn: #b7791f;
+      --ok: #15803d;
+      --shadow: 0 10px 28px rgba(16, 24, 40, 0.08);
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(310px, 420px) minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      overflow: auto;
+    }
+
+    .panel-header,
+    .section {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .toolbar,
+    .row,
+    .button-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    button {
+      min-height: 36px;
+      border: 1px solid #1f2937;
+      border-radius: 6px;
+      padding: 0 12px;
+      background: #1f2937;
+      color: #ffffff;
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      background: #ffffff;
+      color: #1f2937;
+    }
+
+    button.record {
+      border-color: var(--danger);
+      background: var(--danger);
+    }
+
+    button.save {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    button:disabled {
+      border-color: #cbd5e1;
+      background: #e5e7eb;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 0;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .segmented button.active {
+      background: var(--accent-2);
+      color: #ffffff;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 10px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #98a2b3;
+    }
+
+    .status.connected .dot,
+    .badge.ok {
+      background: var(--ok);
+    }
+
+    .status.recording .dot,
+    .badge.recording {
+      background: var(--danger);
+    }
+
+    .status.warn .dot,
+    .badge.warn {
+      background: var(--warn);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 8px;
+      background: #e5e7eb;
+      color: #344054;
+      font-size: 12px;
+    }
+
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rhythm-display {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfcfd;
+    }
+
+    .phase-word {
+      color: var(--danger);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .rhythm-cue {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .rhythm-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rhythm-metric {
+      display: grid;
+      gap: 3px;
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px;
+      background: #ffffff;
+    }
+
+    .rhythm-metric span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .rhythm-metric strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    .progress {
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e5e7eb;
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: var(--accent-2);
+      transition: width 80ms linear;
+    }
+
+    .readout {
+      display: grid;
+      gap: 3px;
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px;
+      background: #fbfcfd;
+    }
+
+    .readout span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .readout strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-rows: auto minmax(260px, 1fr) auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      min-height: 520px;
+      padding: 10px;
+    }
+
+    .signal-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      display: block;
+    }
+
+    .record-overlay {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      display: none;
+      min-width: 72px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: rgba(180, 35, 24, 0.92);
+      color: #ffffff;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .record-overlay.show {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 240px;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf0f3;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filename {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid,
+      .readouts,
+      .rhythm-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <h1>Record Dataset 5 Point</h1>
+      <span id="serialStatus" class="status"><span class="dot"></span><span>Not connected</span></span>
+      <span id="micStatus" class="status"><span class="dot"></span><span>Mic off</span></span>
+    </div>
+    <div class="toolbar">
+      <button id="connectBtn">Connect</button>
+      <button id="disconnectBtn" class="secondary" disabled>Disconnect</button>
+      <button id="connectMicBtn" class="secondary">Connect Mic</button>
+      <button id="disconnectMicBtn" class="secondary" disabled>Disconnect Mic</button>
+      <button id="folderBtn" class="secondary">Folder</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <div class="panel-header">
+        <h2>Trial Setup</h2>
+        <span id="sampleBadge" class="badge">0</span>
+      </div>
+
+      <div class="section">
+        <div class="grid">
+          <label>
+            Subject
+            <input id="subjectInput" value="S01" autocomplete="off">
+          </label>
+          <label>
+            Trial
+            <input id="trialInput" type="number" min="1" value="1">
+          </label>
+          <label>
+            Hand
+            <div class="segmented" id="handButtons">
+              <button type="button" data-hand="right" class="active">Right</button>
+              <button type="button" data-hand="left">Left</button>
+            </div>
+          </label>
+          <label>
+            Duration
+            <select id="durationSelect">
+              <option value="2000">2.0 s</option>
+              <option value="2500" selected>2.5 s</option>
+              <option value="3000">3.0 s</option>
+              <option value="4000">4.0 s</option>
+            </select>
+          </label>
+          <label>
+            Sensor Point
+            <select id="pointSelect">
+              <option value="right_hand">Right Hand / มือขวา</option>
+              <option value="waist">Waist / เอว</option>
+              <option value="right_foot">Right Foot / เท้าขวา</option>
+            </select>
+          </label>
+          <label>
+            Label
+            <select id="labelSelect">
+              <option value="normal">Normal / Baseline</option>
+              <option value="jab">Jab</option>
+              <option value="hook">Hook</option>
+              <option value="uppercut">Uppercut</option>
+              <option value="overhand">Overhand</option>
+              <option value="no_punch">No Punch</option>
+            </select>
+          </label>
+          <label>
+            Record Mode
+            <select id="recordModeSelect">
+              <option value="single">Single Trial</option>
+              <option value="rhythm">Rhythm Reps</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Rhythm</h2>
+        <div class="grid">
+          <label>
+            Reps
+            <input id="repsInput" type="number" min="1" max="300" value="50">
+          </label>
+          <label>
+            Countdown
+            <input id="countdownInput" type="number" min="0" step="0.5" value="3">
+          </label>
+          <label>
+            Punch seconds
+            <input id="punchSecondsInput" type="number" min="0.2" step="0.1" value="1.0">
+          </label>
+          <label>
+            Rest seconds
+            <input id="restSecondsInput" type="number" min="0" step="0.1" value="2.0">
+          </label>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="rhythm-display">
+          <div class="row">
+            <span id="phaseWord" class="phase-word">READY</span>
+            <span id="repReadout" class="badge">0/0</span>
+            <span id="phaseTimeReadout" class="badge">0.0s</span>
+          </div>
+          <div id="rhythmCue" class="rhythm-cue">Reps 0/0 - Ready 0.0s</div>
+          <div class="rhythm-metrics">
+            <div class="rhythm-metric"><span>Reps done</span><strong id="repsDoneReadout">0/0</strong></div>
+            <div class="rhythm-metric"><span>Punch</span><strong id="punchSecondsReadout">0.0s</strong></div>
+            <div class="rhythm-metric"><span>Rest</span><strong id="restSecondsReadout">0.0s</strong></div>
+          </div>
+          <div class="progress"><span id="phaseProgress"></span></div>
+          <div id="summaryText" class="muted">No rhythm summary yet</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="button-row">
+          <button id="recordBtn" class="record" disabled>Record</button>
+          <button id="stopBtn" class="secondary" disabled>Stop</button>
+          <button id="saveBtn" class="save" disabled>Save</button>
+          <button id="clearBtn" class="secondary">Clear</button>
+        </div>
+        <p id="recordState" class="muted">Ready</p>
+        <div id="fileName" class="filename">No trial recorded</div>
+      </div>
+
+      <div class="section">
+        <div class="readouts">
+          <div class="readout"><span>Accel X/Y/Z</span><strong id="accelReadout">--</strong></div>
+          <div class="readout"><span>Gyro X/Y/Z</span><strong id="gyroReadout">--</strong></div>
+          <div class="readout"><span>Heading</span><strong id="headingReadout">--</strong></div>
+          <div class="readout"><span>Mic RMS / dB</span><strong id="micReadout">--</strong></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <label>
+          Notes
+          <textarea id="notesInput" placeholder="sensor orientation, looseness, bad trial, etc."></textarea>
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <span class="badge ok"></span>
+          <span class="muted">Raw IMU + dataset metadata</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel stage">
+      <div class="panel-header">
+        <h2>Signal</h2>
+        <div class="row">
+          <span class="badge">50 Hz</span>
+          <span id="folderState" class="badge">Downloads</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <div class="signal-title"><span>IMU Signal</span><span>Accel + Gyro</span></div>
+        <canvas id="signalCanvas"></canvas>
+        <div class="signal-title"><span>Microphone Signal</span><span>RMS + Peak</span></div>
+        <canvas id="micCanvas"></canvas>
+        <div id="recordOverlay" class="record-overlay">REC</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>Normal</th>
+              <th>Jab</th>
+              <th>Hook</th>
+              <th>Uppercut</th>
+              <th>Overhand</th>
+              <th>No Punch</th>
+            </tr>
+          </thead>
+          <tbody id="countTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SAMPLE_RATE_HZ = 50;
+    const SCHEMA_VERSION = "imu-punch-5point-v1";
+    const MAX_LIVE_SAMPLES = 500;
+    const BODY_POINTS = [
+      ["right_hand", "Right Hand"],
+      ["waist", "Waist"],
+      ["right_foot", "Right Foot"]
+    ];
+    const LABELS = [
+      ["normal", "Normal"],
+      ["jab", "Jab"],
+      ["hook", "Hook"],
+      ["uppercut", "Uppercut"],
+      ["overhand", "Overhand"],
+      ["no_punch", "No Punch"]
+    ];
+    const CSV_COLUMNS = [
+      "schema_version",
+      "trial_id",
+      "created_at",
+      "subject_id",
+      "hand",
+      "sensor_location",
+      "label",
+      "trial_index",
+      "record_mode",
+      "target_reps",
+      "rep_index",
+      "phase",
+      "phase_elapsed_ms",
+      "phase_duration_ms",
+      "sample_index",
+      "device_sequence",
+      "device_timestamp_ms",
+      "record_elapsed_ms",
+      "host_timestamp_iso",
+      "ax_g",
+      "ay_g",
+      "az_g",
+      "gx_dps",
+      "gy_dps",
+      "gz_dps",
+      "mx_uT",
+      "my_uT",
+      "mz_uT",
+      "heading_deg",
+      "mic_rms",
+      "mic_peak",
+      "mic_db",
+      "mic_clip",
+      "sample_rate_hz",
+      "quality_flag",
+      "notes"
+    ];
+
+    const connectBtn = document.querySelector("#connectBtn");
+    const disconnectBtn = document.querySelector("#disconnectBtn");
+    const connectMicBtn = document.querySelector("#connectMicBtn");
+    const disconnectMicBtn = document.querySelector("#disconnectMicBtn");
+    const folderBtn = document.querySelector("#folderBtn");
+    const recordBtn = document.querySelector("#recordBtn");
+    const stopBtn = document.querySelector("#stopBtn");
+    const saveBtn = document.querySelector("#saveBtn");
+    const clearBtn = document.querySelector("#clearBtn");
+    const serialStatus = document.querySelector("#serialStatus");
+    const micStatus = document.querySelector("#micStatus");
+    const recordState = document.querySelector("#recordState");
+    const sampleBadge = document.querySelector("#sampleBadge");
+    const fileNameEl = document.querySelector("#fileName");
+    const folderState = document.querySelector("#folderState");
+    const recordOverlay = document.querySelector("#recordOverlay");
+    const countTable = document.querySelector("#countTable");
+    const subjectInput = document.querySelector("#subjectInput");
+    const trialInput = document.querySelector("#trialInput");
+    const pointSelect = document.querySelector("#pointSelect");
+    const labelSelect = document.querySelector("#labelSelect");
+    const recordModeSelect = document.querySelector("#recordModeSelect");
+    const durationSelect = document.querySelector("#durationSelect");
+    const repsInput = document.querySelector("#repsInput");
+    const countdownInput = document.querySelector("#countdownInput");
+    const punchSecondsInput = document.querySelector("#punchSecondsInput");
+    const restSecondsInput = document.querySelector("#restSecondsInput");
+    const notesInput = document.querySelector("#notesInput");
+    const handButtons = document.querySelector("#handButtons");
+    const accelReadout = document.querySelector("#accelReadout");
+    const gyroReadout = document.querySelector("#gyroReadout");
+    const headingReadout = document.querySelector("#headingReadout");
+    const micReadout = document.querySelector("#micReadout");
+    const phaseWord = document.querySelector("#phaseWord");
+    const repReadout = document.querySelector("#repReadout");
+    const phaseTimeReadout = document.querySelector("#phaseTimeReadout");
+    const rhythmCue = document.querySelector("#rhythmCue");
+    const repsDoneReadout = document.querySelector("#repsDoneReadout");
+    const punchSecondsReadout = document.querySelector("#punchSecondsReadout");
+    const restSecondsReadout = document.querySelector("#restSecondsReadout");
+    const phaseProgress = document.querySelector("#phaseProgress");
+    const summaryText = document.querySelector("#summaryText");
+    const canvas = document.querySelector("#signalCanvas");
+    const ctx = canvas.getContext("2d");
+    const micCanvas = document.querySelector("#micCanvas");
+    const micCtx = micCanvas.getContext("2d");
+
+    let serialPort = null;
+    let reader = null;
+    let keepReading = false;
+    let readBuffer = "";
+    let hand = "right";
+    let directoryHandle = null;
+    let liveSamples = [];
+    let liveMicSamples = [];
+    let trialSamples = [];
+    let lastTrial = null;
+    let recordStartedAt = 0;
+    let recordTimer = null;
+    let rhythmUiTimer = null;
+    let lastCueKey = "";
+    let recording = false;
+    let counts = loadCounts();
+    let audioContext = null;
+    let analyser = null;
+    let microphoneSource = null;
+    let microphoneStream = null;
+    let micData = null;
+    let micAnimationId = null;
+    let latestMic = {
+      rms: 0,
+      peak: 0,
+      db: -120,
+      clip: false,
+      sampleRate: 0,
+      deviceLabel: "",
+      connected: false
+    };
+
+    function normalizeText(value, fallback) {
+      return String(value || fallback)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || fallback;
+    }
+
+    function pad(value, size = 3) {
+      return String(value).padStart(size, "0");
+    }
+
+    function nowStamp(date = new Date()) {
+      const y = date.getFullYear();
+      const m = pad(date.getMonth() + 1, 2);
+      const d = pad(date.getDate(), 2);
+      const hh = pad(date.getHours(), 2);
+      const mm = pad(date.getMinutes(), 2);
+      const ss = pad(date.getSeconds(), 2);
+      return `${y}${m}${d}_${hh}${mm}${ss}`;
+    }
+
+    function setStatus(text, mode = "") {
+      serialStatus.className = `status ${mode}`.trim();
+      serialStatus.querySelector("span:last-child").textContent = text;
+    }
+
+    function setMicStatus(text, mode = "") {
+      micStatus.className = `status ${mode}`.trim();
+      micStatus.querySelector("span:last-child").textContent = text;
+    }
+
+    function setRecordState(text) {
+      recordState.textContent = text;
+    }
+
+    function markSerialReady() {
+      setStatus("Connected", "connected");
+      if (!recording) {
+        recordBtn.disabled = false;
+      }
+    }
+
+    function clampNumber(value, min, max, fallback) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) {
+        return fallback;
+      }
+      return Math.max(min, Math.min(max, number));
+    }
+
+    function loadCounts() {
+      try {
+        return JSON.parse(localStorage.getItem("dataset5pointCounts") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCounts() {
+      localStorage.setItem("dataset5pointCounts", JSON.stringify(counts));
+    }
+
+    function incrementCount(point, label) {
+      counts[point] = counts[point] || {};
+      counts[point][label] = (counts[point][label] || 0) + 1;
+      saveCounts();
+      renderCounts();
+    }
+
+    function renderCounts() {
+      countTable.innerHTML = "";
+      BODY_POINTS.forEach(([point, pointLabel]) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${pointLabel}</td>${LABELS.map(([label]) => `<td>${counts[point]?.[label] || 0}</td>`).join("")}`;
+        countTable.appendChild(row);
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const micRect = micCanvas.getBoundingClientRect();
+      micCanvas.width = Math.max(1, Math.floor(micRect.width * dpr));
+      micCanvas.height = Math.max(1, Math.floor(micRect.height * dpr));
+      micCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawSignal();
+    }
+
+    function parseLine(line) {
+      const parts = line.trim().split(",");
+      if (!parts[0]) {
+        return;
+      }
+      if (parts[0] === "READY") {
+        markSerialReady();
+        return;
+      }
+      if (parts[0] === "ERROR") {
+        setStatus(parts.slice(1).join(",") || "Device error", "warn");
+        return;
+      }
+      if (parts[0] !== "DATA" || parts.length < 13) {
+        return;
+      }
+      markSerialReady();
+
+      const sample = {
+        deviceSequence: Number(parts[1]),
+        deviceTimestampMs: Number(parts[2]),
+        ax: Number(parts[3]),
+        ay: Number(parts[4]),
+        az: Number(parts[5]),
+        gx: Number(parts[6]),
+        gy: Number(parts[7]),
+        gz: Number(parts[8]),
+        mx: Number(parts[9]),
+        my: Number(parts[10]),
+        mz: Number(parts[11]),
+        heading: Number(parts[12]),
+        hostTimestampIso: new Date().toISOString()
+      };
+
+      if (Object.values(sample).some((value) => typeof value === "number" && Number.isNaN(value))) {
+        return;
+      }
+
+      liveSamples.push(sample);
+      while (liveSamples.length > MAX_LIVE_SAMPLES) {
+        liveSamples.shift();
+      }
+
+      if (recording) {
+        const phaseState = getCurrentPhase(performance.now());
+        trialSamples.push({
+          ...sample,
+          recordElapsedMs: Math.round(performance.now() - recordStartedAt),
+          repIndex: phaseState.repIndex,
+          phase: phaseState.phase,
+          phaseElapsedMs: Math.round(phaseState.phaseElapsedMs),
+          phaseDurationMs: Math.round(phaseState.phaseDurationMs),
+          micRms: latestMic.rms,
+          micPeak: latestMic.peak,
+          micDb: latestMic.db,
+          micClip: latestMic.clip
+        });
+        sampleBadge.textContent = String(trialSamples.length);
+      }
+
+      updateReadouts(sample);
+      drawSignal();
+    }
+
+    function updateReadouts(sample) {
+      accelReadout.textContent = `${sample.ax.toFixed(2)}, ${sample.ay.toFixed(2)}, ${sample.az.toFixed(2)}`;
+      gyroReadout.textContent = `${sample.gx.toFixed(1)}, ${sample.gy.toFixed(1)}, ${sample.gz.toFixed(1)}`;
+      headingReadout.textContent = Number.isFinite(sample.heading) ? `${sample.heading.toFixed(1)} deg` : "--";
+      micReadout.textContent = latestMic.connected ? `${latestMic.rms.toFixed(3)} / ${latestMic.db.toFixed(1)} dB` : "--";
+    }
+
+    async function connectSerial() {
+      if (!("serial" in navigator)) {
+        setStatus("Use Chrome or Edge", "warn");
+        return;
+      }
+
+      serialPort = await navigator.serial.requestPort();
+      await serialPort.open({ baudRate: 115200 });
+      setStatus("Opening", "warn");
+      connectBtn.disabled = true;
+      disconnectBtn.disabled = false;
+      keepReading = true;
+      readLoop();
+    }
+
+    async function readLoop() {
+      const decoder = new TextDecoder();
+      while (serialPort && serialPort.readable && keepReading) {
+        reader = serialPort.readable.getReader();
+        try {
+          while (keepReading) {
+            const { value, done } = await reader.read();
+            if (done) {
+              break;
+            }
+            readBuffer += decoder.decode(value, { stream: true });
+            const lines = readBuffer.split(/\r?\n/);
+            readBuffer = lines.pop() || "";
+            lines.forEach(parseLine);
+          }
+        } catch (error) {
+          setStatus(error.message || "Serial error", "warn");
+        } finally {
+          reader.releaseLock();
+          reader = null;
+        }
+      }
+    }
+
+    async function disconnectSerial() {
+      keepReading = false;
+      if (reader) {
+        await reader.cancel();
+      }
+      if (serialPort) {
+        await serialPort.close();
+      }
+      serialPort = null;
+      connectBtn.disabled = false;
+      disconnectBtn.disabled = true;
+      recordBtn.disabled = true;
+      stopBtn.disabled = true;
+      setStatus("Not connected");
+    }
+
+    async function connectMic() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setMicStatus("Mic unavailable", "warn");
+        return;
+      }
+
+      microphoneStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioContextClass();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.15;
+      micData = new Float32Array(analyser.fftSize);
+      microphoneSource = audioContext.createMediaStreamSource(microphoneStream);
+      microphoneSource.connect(analyser);
+
+      const track = microphoneStream.getAudioTracks()[0];
+      latestMic = {
+        ...latestMic,
+        rms: 0,
+        peak: 0,
+        db: -120,
+        clip: false,
+        sampleRate: audioContext.sampleRate,
+        deviceLabel: track?.label || "Default microphone",
+        connected: true
+      };
+
+      connectMicBtn.disabled = true;
+      disconnectMicBtn.disabled = false;
+      setMicStatus("Mic connected", "connected");
+      micReadout.textContent = "0.000 / -120.0 dB";
+      readMicLoop();
+    }
+
+    async function disconnectMic() {
+      if (micAnimationId) {
+        cancelAnimationFrame(micAnimationId);
+        micAnimationId = null;
+      }
+      if (microphoneStream) {
+        microphoneStream.getTracks().forEach((track) => track.stop());
+      }
+      if (audioContext) {
+        await audioContext.close();
+      }
+      audioContext = null;
+      analyser = null;
+      microphoneSource = null;
+      microphoneStream = null;
+      micData = null;
+      latestMic = {
+        rms: 0,
+        peak: 0,
+        db: -120,
+        clip: false,
+        sampleRate: 0,
+        deviceLabel: "",
+        connected: false
+      };
+      connectMicBtn.disabled = false;
+      disconnectMicBtn.disabled = true;
+      setMicStatus("Mic off");
+      micReadout.textContent = "--";
+      drawMicSignal();
+    }
+
+    function readMicLoop() {
+      if (!analyser || !micData) {
+        return;
+      }
+
+      analyser.getFloatTimeDomainData(micData);
+      let sumSquares = 0;
+      let peak = 0;
+      for (const value of micData) {
+        const absValue = Math.abs(value);
+        sumSquares += value * value;
+        peak = Math.max(peak, absValue);
+      }
+
+      const rms = Math.sqrt(sumSquares / micData.length);
+      latestMic = {
+        ...latestMic,
+        rms,
+        peak,
+        db: 20 * Math.log10(Math.max(rms, 1e-6)),
+        clip: peak >= 0.98,
+        connected: true
+      };
+
+      liveMicSamples.push({
+        t: performance.now(),
+        rms: latestMic.rms,
+        peak: latestMic.peak,
+        db: latestMic.db,
+        clip: latestMic.clip
+      });
+      while (liveMicSamples.length > MAX_LIVE_SAMPLES) {
+        liveMicSamples.shift();
+      }
+
+      micReadout.textContent = `${latestMic.rms.toFixed(3)} / ${latestMic.db.toFixed(1)} dB`;
+      drawMicSignal();
+      micAnimationId = requestAnimationFrame(readMicLoop);
+    }
+
+    async function chooseFolder() {
+      if (!window.showDirectoryPicker) {
+        folderState.textContent = "Downloads";
+        return;
+      }
+      directoryHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+      folderState.textContent = directoryHandle.name || "Folder";
+    }
+
+    function getTrialConfig() {
+      const createdAt = new Date();
+      const subjectId = normalizeText(subjectInput.value, "s01").toUpperCase();
+      const point = pointSelect.value;
+      const label = labelSelect.value;
+      const recordMode = recordModeSelect.value;
+      const trialIndex = Math.max(1, Number(trialInput.value) || 1);
+      const targetReps = recordMode === "rhythm" ? clampNumber(repsInput.value, 1, 300, 50) : 1;
+      const countdownMs = clampNumber(countdownInput.value, 0, 30, 3) * 1000;
+      const punchMs = clampNumber(punchSecondsInput.value, 0.2, 30, 1) * 1000;
+      const restMs = clampNumber(restSecondsInput.value, 0, 60, 2) * 1000;
+      const totalDurationMs = recordMode === "rhythm" ? countdownMs + targetReps * (punchMs + restMs) : Number(durationSelect.value);
+      const trialId = `${subjectId}_${hand}_${point}_${label}_${recordMode}_${pad(trialIndex)}_${nowStamp(createdAt)}`;
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        trialId,
+        createdAt: createdAt.toISOString(),
+        subjectId,
+        hand,
+        sensorLocation: point,
+        label,
+        trialIndex,
+        recordMode,
+        targetReps,
+        countdownMs,
+        punchMs,
+        restMs,
+        totalDurationMs,
+        sampleRateHz: SAMPLE_RATE_HZ,
+        durationMs: totalDurationMs,
+        qualityFlag: "valid",
+        notes: notesInput.value.trim()
+      };
+    }
+
+    function getCurrentPhase(now = performance.now()) {
+      const config = lastTrial?.config;
+      if (!recording || !config) {
+        return { phase: "idle", repIndex: 0, phaseElapsedMs: 0, phaseDurationMs: 0, completed: false };
+      }
+
+      const elapsed = Math.max(0, now - recordStartedAt);
+      if (config.recordMode !== "rhythm") {
+        return {
+          phase: "single",
+          repIndex: 1,
+          phaseElapsedMs: elapsed,
+          phaseDurationMs: config.durationMs,
+          completed: elapsed >= config.durationMs
+        };
+      }
+
+      if (elapsed < config.countdownMs) {
+        return {
+          phase: "countdown",
+          repIndex: 0,
+          phaseElapsedMs: elapsed,
+          phaseDurationMs: config.countdownMs,
+          completed: false
+        };
+      }
+
+      const activeElapsed = elapsed - config.countdownMs;
+      const cycleMs = config.punchMs + config.restMs;
+      const completedCycles = Math.floor(activeElapsed / cycleMs);
+      if (completedCycles >= config.targetReps) {
+        return {
+          phase: "finished",
+          repIndex: config.targetReps,
+          phaseElapsedMs: config.restMs,
+          phaseDurationMs: config.restMs,
+          completed: true
+        };
+      }
+
+      const cycleElapsed = activeElapsed - completedCycles * cycleMs;
+      const repIndex = completedCycles + 1;
+      if (cycleElapsed < config.punchMs) {
+        return {
+          phase: "punch",
+          repIndex,
+          phaseElapsedMs: cycleElapsed,
+          phaseDurationMs: config.punchMs,
+          completed: false
+        };
+      }
+
+      return {
+        phase: "rest",
+        repIndex,
+        phaseElapsedMs: cycleElapsed - config.punchMs,
+        phaseDurationMs: config.restMs,
+        completed: false
+      };
+    }
+
+    function completedRepsForState(state, config) {
+      if (!config || config.recordMode !== "rhythm") {
+        return 0;
+      }
+      if (state.phase === "finished") {
+        return config.targetReps;
+      }
+      if (state.phase === "rest") {
+        return state.repIndex;
+      }
+      if (state.phase === "punch") {
+        return Math.max(0, state.repIndex - 1);
+      }
+      return 0;
+    }
+
+    function updateRhythmUi() {
+      const state = getCurrentPhase();
+      const config = lastTrial?.config;
+      const target = config?.targetReps || 0;
+      const phaseLabels = {
+        idle: "READY",
+        countdown: "READY",
+        punch: "PUNCH",
+        rest: "REST",
+        single: "REC",
+        finished: "DONE"
+      };
+
+      phaseWord.textContent = phaseLabels[state.phase] || state.phase.toUpperCase();
+      repReadout.textContent = `${state.repIndex}/${target}`;
+      const remaining = Math.max(0, (state.phaseDurationMs - state.phaseElapsedMs) / 1000);
+      phaseTimeReadout.textContent = `${remaining.toFixed(1)}s`;
+      const completedReps = completedRepsForState(state, config);
+      const punchRemaining = state.phase === "punch" ? remaining : Math.max(0, (config?.punchMs || 0) / 1000);
+      const restRemaining = state.phase === "rest" ? remaining : Math.max(0, (config?.restMs || 0) / 1000);
+      const phaseText = phaseLabels[state.phase] || "READY";
+      rhythmCue.textContent = `Reps ${completedReps}/${target} - ${phaseText} ${remaining.toFixed(1)}s`;
+      repsDoneReadout.textContent = `${completedReps}/${target}`;
+      punchSecondsReadout.textContent = `${punchRemaining.toFixed(1)}s`;
+      restSecondsReadout.textContent = `${restRemaining.toFixed(1)}s`;
+      const progress = state.phaseDurationMs > 0 ? (state.phaseElapsedMs / state.phaseDurationMs) * 100 : 0;
+      phaseProgress.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+
+      const cueKey = `${state.phase}:${state.repIndex}`;
+      if (recording && cueKey !== lastCueKey) {
+        lastCueKey = cueKey;
+        if (state.phase === "punch") {
+          beep(880, 120);
+        } else if (state.phase === "rest" || state.phase === "countdown") {
+          beep(440, 80);
+        }
+      }
+
+      if (state.completed && recording) {
+        stopRecording();
+      }
+    }
+
+    function beep(frequency, durationMs) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          return;
+        }
+        const context = new AudioContextClass();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        gain.gain.setValueAtTime(0.05, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + durationMs / 1000);
+        oscillator.start();
+        oscillator.stop(context.currentTime + durationMs / 1000);
+      } catch {
+      }
+    }
+
+    function startRecording() {
+      if (!serialPort || recording) {
+        return;
+      }
+      const config = getTrialConfig();
+      trialSamples = [];
+      lastTrial = { config, samples: trialSamples };
+      recording = true;
+      recordStartedAt = performance.now();
+      lastCueKey = "";
+      sampleBadge.textContent = "0";
+      fileNameEl.textContent = `${config.trialId}.csv`;
+      recordBtn.disabled = true;
+      stopBtn.disabled = false;
+      saveBtn.disabled = true;
+      recordOverlay.classList.add("show");
+      setStatus("Recording", "recording");
+      setRecordState(`${config.sensorLocation} / ${config.label} / ${config.recordMode}`);
+      clearTimeout(recordTimer);
+      clearInterval(rhythmUiTimer);
+      rhythmUiTimer = setInterval(updateRhythmUi, 100);
+      updateRhythmUi();
+      recordTimer = setTimeout(stopRecording, config.durationMs + 250);
+    }
+
+    function stopRecording() {
+      if (!recording) {
+        return;
+      }
+      recording = false;
+      clearTimeout(recordTimer);
+      clearInterval(rhythmUiTimer);
+      recordBtn.disabled = !serialPort;
+      stopBtn.disabled = true;
+      saveBtn.disabled = trialSamples.length === 0;
+      recordOverlay.classList.remove("show");
+      setStatus(serialPort ? "Connected" : "Not connected", serialPort ? "connected" : "");
+      const summary = summarizeTrial(lastTrial);
+      summaryText.textContent = summary.text;
+      setRecordState(summary.text);
+      phaseWord.textContent = lastTrial?.config.recordMode === "rhythm" ? "DONE" : "READY";
+      repReadout.textContent = `${countCompletedReps(lastTrial)}/${lastTrial?.config.targetReps || 0}`;
+      phaseTimeReadout.textContent = "0.0s";
+      rhythmCue.textContent = `Reps ${countCompletedReps(lastTrial)}/${lastTrial?.config.targetReps || 0} - DONE 0.0s`;
+      repsDoneReadout.textContent = `${countCompletedReps(lastTrial)}/${lastTrial?.config.targetReps || 0}`;
+      punchSecondsReadout.textContent = "0.0s";
+      restSecondsReadout.textContent = "0.0s";
+      phaseProgress.style.width = "100%";
+    }
+
+    function clearTrial() {
+      if (recording) {
+        stopRecording();
+      }
+      trialSamples = [];
+      lastTrial = null;
+      sampleBadge.textContent = "0";
+      saveBtn.disabled = true;
+      fileNameEl.textContent = "No trial recorded";
+      summaryText.textContent = "No rhythm summary yet";
+      phaseWord.textContent = "READY";
+      repReadout.textContent = "0/0";
+      phaseTimeReadout.textContent = "0.0s";
+      rhythmCue.textContent = "Reps 0/0 - Ready 0.0s";
+      repsDoneReadout.textContent = "0/0";
+      punchSecondsReadout.textContent = "0.0s";
+      restSecondsReadout.textContent = "0.0s";
+      phaseProgress.style.width = "0%";
+      setRecordState("Ready");
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? "");
+      if (/[",\n\r]/.test(text)) {
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+      return text;
+    }
+
+    function toCsv(trial) {
+      const rows = [CSV_COLUMNS.join(",")];
+      trial.samples.forEach((sample, index) => {
+        const row = [
+          trial.config.schemaVersion,
+          trial.config.trialId,
+          trial.config.createdAt,
+          trial.config.subjectId,
+          trial.config.hand,
+          trial.config.sensorLocation,
+          trial.config.label,
+          trial.config.trialIndex,
+          trial.config.recordMode,
+          trial.config.targetReps,
+          sample.repIndex,
+          sample.phase,
+          sample.phaseElapsedMs,
+          sample.phaseDurationMs,
+          index,
+          sample.deviceSequence,
+          sample.deviceTimestampMs,
+          sample.recordElapsedMs,
+          sample.hostTimestampIso,
+          sample.ax,
+          sample.ay,
+          sample.az,
+          sample.gx,
+          sample.gy,
+          sample.gz,
+          sample.mx,
+          sample.my,
+          sample.mz,
+          sample.heading,
+          sample.micRms ?? "",
+          sample.micPeak ?? "",
+          sample.micDb ?? "",
+          sample.micClip ? 1 : 0,
+          trial.config.sampleRateHz,
+          trial.config.qualityFlag,
+          trial.config.notes
+        ];
+        rows.push(row.map(csvEscape).join(","));
+      });
+      return `${rows.join("\n")}\n`;
+    }
+
+    function toMetadata(trial) {
+      const gyroMagnitude = trial.samples.map((sample) => Math.hypot(sample.gx, sample.gy, sample.gz));
+      const accelMagnitude = trial.samples.map((sample) => Math.hypot(sample.ax, sample.ay, sample.az));
+      const micRmsValues = trial.samples.map((sample) => sample.micRms).filter((value) => Number.isFinite(value));
+      const micPeakValues = trial.samples.map((sample) => sample.micPeak).filter((value) => Number.isFinite(value));
+      return {
+        schema_version: trial.config.schemaVersion,
+        trial_id: trial.config.trialId,
+        created_at: trial.config.createdAt,
+        subject_id: trial.config.subjectId,
+        hand: trial.config.hand,
+        sensor_location: trial.config.sensorLocation,
+        label: trial.config.label,
+        trial_index: trial.config.trialIndex,
+        record_mode: trial.config.recordMode,
+        target_reps: trial.config.targetReps,
+        completed_reps: countCompletedReps(trial),
+        rhythm: {
+          countdown_ms: trial.config.countdownMs,
+          punch_ms: trial.config.punchMs,
+          rest_ms: trial.config.restMs,
+          total_duration_ms: trial.config.totalDurationMs
+        },
+        sample_rate_hz: trial.config.sampleRateHz,
+        duration_ms: trial.config.durationMs,
+        sample_count: trial.samples.length,
+        signal_images: {
+          imu: `${trial.config.trialId}_imu_signal.png`,
+          microphone: `${trial.config.trialId}_mic_signal.png`,
+          folder: "Signal_Data"
+        },
+        microphone: {
+          connected: Boolean(latestMic.connected || micRmsValues.length),
+          device_label: latestMic.deviceLabel,
+          audio_sample_rate_hz: latestMic.sampleRate,
+          saved_features: ["mic_rms", "mic_peak", "mic_db", "mic_clip"]
+        },
+        sensor_location_usage: "metadata_only",
+        raw_signal_policy: "All body points use the same raw IMU stream. sensor_location is not used to scale, normalize, filter, or transform samples.",
+        columns: CSV_COLUMNS,
+        units: {
+          ax_g: "g",
+          ay_g: "g",
+          az_g: "g",
+          gx_dps: "degrees/second",
+          gy_dps: "degrees/second",
+          gz_dps: "degrees/second",
+          mx_uT: "microtesla",
+          my_uT: "microtesla",
+          mz_uT: "microtesla",
+          heading_deg: "degrees",
+          mic_rms: "linear amplitude 0..1",
+          mic_peak: "linear amplitude 0..1",
+          mic_db: "dBFS-like relative level",
+          mic_clip: "1 if peak >= 0.98 else 0"
+        },
+        summary: {
+          accel_magnitude_min: Math.min(...accelMagnitude),
+          accel_magnitude_max: Math.max(...accelMagnitude),
+          gyro_magnitude_min: Math.min(...gyroMagnitude),
+          gyro_magnitude_max: Math.max(...gyroMagnitude),
+          mic_rms_max: micRmsValues.length ? Math.max(...micRmsValues) : null,
+          mic_peak_max: micPeakValues.length ? Math.max(...micPeakValues) : null,
+          mic_clip_count: trial.samples.filter((sample) => sample.micClip).length,
+          reps: summarizeReps(trial)
+        },
+        quality_flag: trial.config.qualityFlag,
+        notes: trial.config.notes
+      };
+    }
+
+    function countCompletedReps(trial) {
+      if (!trial) {
+        return 0;
+      }
+      return new Set(trial.samples.filter((sample) => sample.phase === "punch").map((sample) => sample.repIndex)).size;
+    }
+
+    function summarizeReps(trial) {
+      if (!trial) {
+        return [];
+      }
+      const reps = [];
+      for (let rep = 1; rep <= trial.config.targetReps; rep += 1) {
+        const samples = trial.samples.filter((sample) => sample.repIndex === rep && sample.phase === "punch");
+        if (!samples.length) {
+          continue;
+        }
+        const accelPeak = Math.max(...samples.map((sample) => Math.hypot(sample.ax, sample.ay, sample.az)));
+        const gyroPeak = Math.max(...samples.map((sample) => Math.hypot(sample.gx, sample.gy, sample.gz)));
+        const micPeak = Math.max(...samples.map((sample) => sample.micPeak || 0));
+        const micRms = Math.max(...samples.map((sample) => sample.micRms || 0));
+        reps.push({
+          rep_index: rep,
+          sample_count: samples.length,
+          accel_peak_g: accelPeak,
+          gyro_peak_dps: gyroPeak,
+          mic_peak: micPeak,
+          mic_rms_peak: micRms
+        });
+      }
+      return reps;
+    }
+
+    function summarizeTrial(trial) {
+      if (!trial) {
+        return { text: "No trial captured" };
+      }
+      const completedReps = countCompletedReps(trial);
+      const durationSeconds = trial.samples.length ? trial.samples[trial.samples.length - 1].recordElapsedMs / 1000 : 0;
+      const text = trial.config.recordMode === "rhythm"
+        ? `Captured ${completedReps}/${trial.config.targetReps} reps, ${trial.samples.length} samples, ${durationSeconds.toFixed(1)}s`
+        : `Captured ${trial.samples.length} samples`;
+      return { text };
+    }
+
+    async function writeFile(name, content, type) {
+      if (!directoryHandle) {
+        const saved = await writeViaServer(name, content);
+        if (saved) {
+          return;
+        }
+      }
+
+      if (directoryHandle) {
+        const handle = await directoryHandle.getFileHandle(name, { create: true });
+        const writable = await handle.createWritable();
+        await writable.write(new Blob([content], { type }));
+        await writable.close();
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([content], { type }));
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    async function writeViaServer(name, content) {
+      try {
+        const response = await fetch("/api/save-file", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, content })
+        });
+        if (!response.ok) {
+          return false;
+        }
+        const result = await response.json();
+        folderState.textContent = result.folder || "data_record";
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function writeImageViaServer(name, dataUrl) {
+      try {
+        const response = await fetch("/api/save-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, dataUrl })
+        });
+        if (!response.ok) {
+          return false;
+        }
+        const result = await response.json();
+        folderState.textContent = result.folder || "Signal_Data";
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function downloadDataUrl(name, dataUrl) {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    async function saveSignalImages(baseName, trial) {
+      const images = [
+        [`${baseName}_imu_signal.png`, makeSignalImage(trial, "imu")],
+        [`${baseName}_mic_signal.png`, makeSignalImage(trial, "mic")]
+      ];
+
+      for (const [name, dataUrl] of images) {
+        const saved = await writeImageViaServer(name, dataUrl);
+        if (!saved) {
+          downloadDataUrl(name, dataUrl);
+        }
+      }
+    }
+
+    function makeSignalImage(trial, type) {
+      const samples = trial.samples;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = Math.max(1600, Math.min(6000, samples.length * 2));
+      exportCanvas.height = type === "imu" ? 640 : 460;
+      const imageCtx = exportCanvas.getContext("2d");
+
+      imageCtx.fillStyle = "#ffffff";
+      imageCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      const pad = { left: 70, right: 30, top: 62, bottom: 52 };
+      const plotW = exportCanvas.width - pad.left - pad.right;
+      const plotH = exportCanvas.height - pad.top - pad.bottom;
+      const title = type === "imu" ? "IMU Signal (Acceleration + Gyroscope)" : "Microphone Signal (RMS + Peak)";
+      const subtitle = `${trial.config.trialId} | ${trial.config.sensorLocation} | ${trial.config.label} | ${samples.length} samples`;
+
+      imageCtx.fillStyle = "#17202a";
+      imageCtx.font = "bold 24px Arial";
+      imageCtx.fillText(title, pad.left, 32);
+      imageCtx.font = "14px Arial";
+      imageCtx.fillStyle = "#667085";
+      imageCtx.fillText(subtitle, pad.left, 54);
+
+      drawPhaseBands(imageCtx, samples, pad, plotW, plotH);
+      drawGrid(imageCtx, pad, plotW, plotH);
+
+      if (type === "imu") {
+        const fields = [
+          ["ax", "#2563eb", 2, "ax"],
+          ["ay", "#0f766e", 2, "ay"],
+          ["az", "#b7791f", 2, "az"],
+          ["gx", "#b42318", 500, "gx"],
+          ["gy", "#7c3aed", 500, "gy"],
+          ["gz", "#344054", 500, "gz"]
+        ];
+        fields.forEach(([field, color, scale]) => {
+          drawSeries(imageCtx, samples, field, color, scale, pad, plotW, plotH, true);
+        });
+        drawLegend(imageCtx, fields, pad.left, exportCanvas.height - 24);
+      } else {
+        const fields = [
+          ["micRms", "#0f766e", 0.35, "mic rms"],
+          ["micPeak", "#b42318", 1.0, "mic peak"]
+        ];
+        fields.forEach(([field, color, scale]) => {
+          drawSeries(imageCtx, samples, field, color, scale, pad, plotW, plotH, false);
+        });
+        drawLegend(imageCtx, fields, pad.left, exportCanvas.height - 24);
+      }
+
+      return exportCanvas.toDataURL("image/png");
+    }
+
+    function drawGrid(imageCtx, pad, plotW, plotH) {
+      imageCtx.strokeStyle = "#e5e7eb";
+      imageCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i += 1) {
+        const y = pad.top + (plotH * i) / 4;
+        imageCtx.beginPath();
+        imageCtx.moveTo(pad.left, y);
+        imageCtx.lineTo(pad.left + plotW, y);
+        imageCtx.stroke();
+      }
+      imageCtx.strokeStyle = "#cbd5e1";
+      imageCtx.strokeRect(pad.left, pad.top, plotW, plotH);
+    }
+
+    function drawPhaseBands(imageCtx, samples, pad, plotW, plotH) {
+      if (!samples.length) {
+        return;
+      }
+      const colors = {
+        countdown: "rgba(37, 99, 235, 0.08)",
+        punch: "rgba(180, 35, 24, 0.10)",
+        rest: "rgba(15, 118, 110, 0.08)",
+        single: "rgba(37, 99, 235, 0.06)"
+      };
+      let start = 0;
+      for (let i = 1; i <= samples.length; i += 1) {
+        if (i === samples.length || samples[i].phase !== samples[start].phase) {
+          const phase = samples[start].phase;
+          if (colors[phase]) {
+            const x1 = pad.left + (start / Math.max(1, samples.length - 1)) * plotW;
+            const x2 = pad.left + ((i - 1) / Math.max(1, samples.length - 1)) * plotW;
+            imageCtx.fillStyle = colors[phase];
+            imageCtx.fillRect(x1, pad.top, Math.max(1, x2 - x1), plotH);
+          }
+          start = i;
+        }
+      }
+    }
+
+    function drawSeries(imageCtx, samples, field, color, scale, pad, plotW, plotH, bipolar) {
+      imageCtx.strokeStyle = color;
+      imageCtx.lineWidth = 1.5;
+      imageCtx.beginPath();
+      samples.forEach((sample, index) => {
+        const raw = Number(sample[field]) || 0;
+        const normalized = bipolar
+          ? Math.max(-1, Math.min(1, raw / scale))
+          : Math.max(0, Math.min(1, raw / scale));
+        const x = pad.left + (index / Math.max(1, samples.length - 1)) * plotW;
+        const y = bipolar
+          ? pad.top + plotH * (0.5 - normalized * 0.44)
+          : pad.top + plotH * (1 - normalized * 0.92);
+        if (index === 0) {
+          imageCtx.moveTo(x, y);
+        } else {
+          imageCtx.lineTo(x, y);
+        }
+      });
+      imageCtx.stroke();
+    }
+
+    function drawLegend(imageCtx, fields, x, y) {
+      let offset = 0;
+      imageCtx.font = "13px Arial";
+      fields.forEach(([, color, , label]) => {
+        imageCtx.fillStyle = color;
+        imageCtx.fillRect(x + offset, y - 10, 16, 10);
+        imageCtx.fillStyle = "#17202a";
+        imageCtx.fillText(label, x + offset + 22, y);
+        offset += 92;
+      });
+    }
+
+    async function saveTrial() {
+      if (!lastTrial || lastTrial.samples.length === 0) {
+        return;
+      }
+      const csv = toCsv(lastTrial);
+      const metadata = JSON.stringify(toMetadata(lastTrial), null, 2);
+      const baseName = lastTrial.config.trialId;
+      await writeFile(`${baseName}.csv`, csv, "text/csv;charset=utf-8");
+      await writeFile(`${baseName}.json`, metadata, "application/json;charset=utf-8");
+      await saveSignalImages(baseName, lastTrial);
+      incrementCount(lastTrial.config.sensorLocation, lastTrial.config.label);
+      trialInput.value = String(Number(trialInput.value || 1) + 1);
+      saveBtn.disabled = true;
+      setRecordState(`Saved ${lastTrial.samples.length} samples`);
+    }
+
+    function drawSignal() {
+      drawImuSignal();
+      drawMicSignal();
+    }
+
+    function drawImuSignal() {
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { left: 44, right: 16, top: 18, bottom: 28 };
+      const plotW = Math.max(1, width - pad.left - pad.right);
+      const plotH = Math.max(1, height - pad.top - pad.bottom);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+      }
+
+      if (liveSamples.length < 2) {
+        ctx.fillStyle = "#667085";
+        ctx.font = "13px Arial";
+        ctx.fillText("Waiting for IMU samples", pad.left + 8, pad.top + 24);
+        return;
+      }
+
+      const fields = [
+        ["ax", "#2563eb", 2],
+        ["ay", "#0f766e", 2],
+        ["az", "#b7791f", 2],
+        ["gx", "#b42318", 500],
+        ["gy", "#7c3aed", 500],
+        ["gz", "#344054", 500]
+      ];
+
+      fields.forEach(([field, color, scale]) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        liveSamples.forEach((sample, index) => {
+          const x = pad.left + (index / (MAX_LIVE_SAMPLES - 1)) * plotW + Math.max(0, MAX_LIVE_SAMPLES - liveSamples.length) / (MAX_LIVE_SAMPLES - 1) * plotW;
+          const normalized = Math.max(-1, Math.min(1, sample[field] / scale));
+          const y = pad.top + plotH * (0.5 - normalized * 0.44);
+          if (index === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = "#17202a";
+      ctx.font = "12px Arial";
+      ctx.fillText("Accel: ax ay az   Gyro: gx gy gz", pad.left, height - 10);
+    }
+
+    function drawMicSignal() {
+      const rect = micCanvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      micCtx.clearRect(0, 0, width, height);
+
+      const pad = { left: 44, right: 16, top: 18, bottom: 28 };
+      const plotW = Math.max(1, width - pad.left - pad.right);
+      const plotH = Math.max(1, height - pad.top - pad.bottom);
+
+      micCtx.fillStyle = "#ffffff";
+      micCtx.fillRect(0, 0, width, height);
+      micCtx.strokeStyle = "#e5e7eb";
+      micCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        micCtx.beginPath();
+        micCtx.moveTo(pad.left, y);
+        micCtx.lineTo(width - pad.right, y);
+        micCtx.stroke();
+      }
+
+      if (liveMicSamples.length < 2) {
+        micCtx.fillStyle = "#667085";
+        micCtx.font = "13px Arial";
+        micCtx.fillText("Waiting for microphone samples", pad.left + 8, pad.top + 24);
+        return;
+      }
+
+      const fields = [
+        ["rms", "#0f766e", 0.35],
+        ["peak", "#b42318", 1.0]
+      ];
+
+      fields.forEach(([field, color, scale]) => {
+        micCtx.strokeStyle = color;
+        micCtx.lineWidth = 1.8;
+        micCtx.beginPath();
+        liveMicSamples.forEach((sample, index) => {
+          const x = pad.left + (index / (MAX_LIVE_SAMPLES - 1)) * plotW + Math.max(0, MAX_LIVE_SAMPLES - liveMicSamples.length) / (MAX_LIVE_SAMPLES - 1) * plotW;
+          const normalized = Math.max(0, Math.min(1, sample[field] / scale));
+          const y = pad.top + plotH * (1 - normalized * 0.92);
+          if (index === 0) {
+            micCtx.moveTo(x, y);
+          } else {
+            micCtx.lineTo(x, y);
+          }
+        });
+        micCtx.stroke();
+      });
+
+      micCtx.fillStyle = "#17202a";
+      micCtx.font = "12px Arial";
+      micCtx.fillText("Mic: RMS + Peak", pad.left, height - 10);
+    }
+
+    connectBtn.addEventListener("click", () => connectSerial().catch((error) => setStatus(error.message, "warn")));
+    disconnectBtn.addEventListener("click", () => disconnectSerial().catch((error) => setStatus(error.message, "warn")));
+    connectMicBtn.addEventListener("click", () => connectMic().catch((error) => setMicStatus(error.message, "warn")));
+    disconnectMicBtn.addEventListener("click", () => disconnectMic().catch((error) => setMicStatus(error.message, "warn")));
+    folderBtn.addEventListener("click", () => chooseFolder().catch((error) => setRecordState(error.message)));
+    recordBtn.addEventListener("click", startRecording);
+    stopBtn.addEventListener("click", stopRecording);
+    saveBtn.addEventListener("click", () => saveTrial().catch((error) => setRecordState(error.message)));
+    clearBtn.addEventListener("click", clearTrial);
+    window.addEventListener("resize", resizeCanvas);
+    navigator.serial?.addEventListener("disconnect", disconnectSerial);
+
+    handButtons.querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => {
+        hand = button.dataset.hand;
+        handButtons.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
+      });
+    });
+
+    renderCounts();
+    resizeCanvas();
+  </script>
+</body>
+</html>
